@@ -76,6 +76,7 @@ class Volume:
 
         self.title = None
         self.name = self.path_mokuro.stem
+        self._img_paths_cache = {}
 
         if self.path_mokuro.is_file():
             self.status = VolumeStatus.PROCESSED
@@ -102,13 +103,24 @@ class Volume:
         return json_paths
 
     def get_img_paths(self):
-        assert self.path_in.is_dir()
+        path_in = self.path_in
+        assert path_in.is_dir()
+
+        # The image set is stable once the volume directory exists, but
+        # get_img_paths is called several times per volume (OCR, .mokuro
+        # generation, legacy HTML). Cache the recursive glob per source
+        # directory; keying on path_in naturally invalidates after unzip().
+        cached = self._img_paths_cache.get(path_in)
+        if cached is not None:
+            return cached
+
         img_paths = natsorted(
-            p.relative_to(self.path_in)
-            for p in self.path_in.glob("**/*")
+            p.relative_to(path_in)
+            for p in path_in.glob("**/*")
             if p.is_file() and p.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp")
         )
         img_paths = {p.with_suffix(""): p for p in img_paths}
+        self._img_paths_cache[path_in] = img_paths
         return img_paths
 
     def unzip(self, tmp_dir=None):
