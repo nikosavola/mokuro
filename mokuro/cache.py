@@ -24,10 +24,19 @@ class cache:
             r = requests.get(url, stream=True, verify=True)
             if r.status_code != 200:
                 raise RuntimeError(f"Failed downloading {url}")
-            with path.open("wb") as f:
-                for chunk in r.iter_content(1024):
-                    if chunk:
-                        f.write(chunk)
+            # Download to a temporary file and atomically move it into place, so an
+            # interrupted download never leaves a truncated file that would be
+            # mistaken for a complete one on the next run.
+            tmp_path = path.with_name(path.name + ".part")
+            try:
+                with tmp_path.open("wb") as f:
+                    for chunk in r.iter_content(1024):
+                        if chunk:
+                            f.write(chunk)
+                os.replace(tmp_path, path)
+            except BaseException:
+                tmp_path.unlink(missing_ok=True)
+                raise
             logger.info(f"Finished downloading {url}")
 
 
