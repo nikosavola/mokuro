@@ -30,13 +30,30 @@ class TestCacheInit:
             instance = CacheClass()
         assert instance.root == tmp_path / "manga-ocr"
 
-    def test_root_dir_created_on_init(self, tmp_path):
+    def test_root_dir_not_created_on_init(self, tmp_path):
+        """The cache directory is created lazily, not as an import/init side effect."""
         subdir = tmp_path / "cache_dir"
         CacheClass = type(cache_module.cache)
         env = {k: v for k, v in os.environ.items() if k != "XDG_CACHE_HOME"}
         with patch.dict(os.environ, env, clear=True):
             with patch("pathlib.Path.home", return_value=subdir):
                 instance = CacheClass()
+        assert not instance.root.exists()
+
+    def test_root_dir_created_on_download(self, tmp_path):
+        """The cache directory is created the first time a file is downloaded."""
+        CacheClass = type(cache_module.cache)
+        instance = CacheClass.__new__(CacheClass)
+        instance.root = tmp_path / "manga-ocr"
+        assert not instance.root.exists()
+
+        mock_response = MagicMock()
+        mock_response.status_code = 200
+        mock_response.iter_content.return_value = [b"data"]
+
+        with patch("mokuro.cache.requests.get", return_value=mock_response):
+            instance._download_if_needed(instance.root / "test.pt", "http://example.com/test.pt")
+
         assert instance.root.is_dir()
 
 

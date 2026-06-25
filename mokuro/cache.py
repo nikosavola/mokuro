@@ -7,8 +7,10 @@ from loguru import logger
 
 class cache:
     def __init__(self):
+        # Resolve the cache location but defer creating it, so merely importing
+        # mokuro has no filesystem side effects. The directory is created lazily
+        # the first time a cached file is actually needed.
         self.root = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "manga-ocr"
-        self.root.mkdir(parents=True, exist_ok=True)
 
     @property
     def comic_text_detector(self):
@@ -20,6 +22,7 @@ class cache:
 
     def _download_if_needed(self, path, url):
         if not path.is_file():
+            self.root.mkdir(parents=True, exist_ok=True)
             logger.info(f"Downloading {url}")
             r = requests.get(url, stream=True, verify=True)
             if r.status_code != 200:
