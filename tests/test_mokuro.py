@@ -96,7 +96,7 @@ def _setup_and_run(
 def _validate_cache_jsons(json_paths, expected_json_paths):
     assert [path.name for path in expected_json_paths] == [path.name for path in json_paths]
 
-    for json_path, expected_json_path in zip(json_paths, expected_json_paths):
+    for json_path, expected_json_path in zip(json_paths, expected_json_paths, strict=True):
         result = json.loads(json_path.read_text(encoding="utf-8"))
         expected_result = json.loads(expected_json_path.read_text(encoding="utf-8"))
 
@@ -109,7 +109,7 @@ def _validate_cache_jsons(json_paths, expected_json_paths):
 def _validate_mokuro_files(json_paths, expected_json_paths):
     assert [path.name for path in expected_json_paths] == [path.name for path in json_paths]
 
-    for json_path, expected_json_path in zip(json_paths, expected_json_paths):
+    for json_path, expected_json_path in zip(json_paths, expected_json_paths, strict=True):
         result = json.loads(json_path.read_text(encoding="utf-8"))
         expected_result = json.loads(expected_json_path.read_text(encoding="utf-8"))
 

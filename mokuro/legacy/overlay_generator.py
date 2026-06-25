@@ -259,7 +259,7 @@ def get_page_html(result, img_path):
         z_idxs = []
 
     with tag("div", klass="pageContainer", style=get_container_style(result, quote(str(img_path.as_posix())))):
-        for result_blk, z_index in zip(result["blocks"], z_idxs):
+        for result_blk, z_index in zip(result["blocks"], z_idxs, strict=True):
             box_style = get_box_style(result_blk, z_index, result["img_width"], result["img_height"])
             with tag("div", klass="textBox", style=box_style):
                 for line in result_blk["lines"]:

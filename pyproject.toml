@@ -60,5 +60,10 @@ line-length = 120
 indent-width = 4
 extend-exclude = ["comic_text_detector", "notebooks"]
 
+[tool.ruff.lint]
+# E/F: pyflakes + pycodestyle defaults; I: import sorting; B: bugbear (likely
+# bugs); UP: pyupgrade (modern syntax for the >=3.10 target).
+extend-select = ["I", "B", "UP"]
+
 [project.scripts]
 mokuro = "mokuro.__main__:main"

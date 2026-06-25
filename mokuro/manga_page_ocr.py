@@ -1,15 +1,15 @@
 import cv2
 import numpy as np
-from PIL import Image
+import torch
+from comic_text_detector.inference import TextDetector
 from loguru import logger
+from manga_ocr import MangaOcr
+from PIL import Image
 from scipy.signal.windows import gaussian
 
-from comic_text_detector.inference import TextDetector
-from manga_ocr import MangaOcr
 from mokuro import __version__
 from mokuro.cache import cache
 from mokuro.utils import imread
-import torch
 
 
 class InvalidImage(Exception):
@@ -55,7 +55,7 @@ class MangaPageOcr:
             return result
 
         mask, mask_refined, blk_list = self.text_detector(img, refine_mode=1, keep_undetected_mask=True)
-        for blk_idx, blk in enumerate(blk_list):
+        for blk in blk_list:
             result_blk = {
                 "box": list(blk.xyxy),
                 "vertical": blk.vertical,

@@ -1,20 +1,19 @@
 from collections import Counter
+from collections.abc import Sequence
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import Sequence, Optional, Union
 
 import fire
 from loguru import logger
 
-from mokuro import MokuroGenerator
-from mokuro import __version__
+from mokuro import MokuroGenerator, __version__
 from mokuro.legacy.overlay_generator import generate_legacy_html
 from mokuro.volume import VolumeCollection
 
 
 def run(
-    *paths: Optional[Sequence[Union[str, Path]]],
-    parent_dir: Optional[Union[str, Path]] = None,
+    *paths: Sequence[str | Path] | None,
+    parent_dir: str | Path | None = None,
     pretrained_model_name_or_path: str = "kha-white/manga-ocr-base",
     force_cpu: bool = False,
     disable_confirmation: bool = False,
@@ -128,7 +127,7 @@ def run(
         if unzip:
             tmp_dir = None
 
-        num_sucessful = 0
+        num_successful = 0
         for i, volume in enumerate(vc):
             logger.info(f"Processing {i + 1}/{len(vc)}: {volume.path_in}")
 
@@ -141,9 +140,9 @@ def run(
             except Exception:
                 logger.exception(f"Error while processing {volume.path_in}")
             else:
-                num_sucessful += 1
+                num_successful += 1
 
-        logger.info(f"Processed successfully: {num_sucessful}/{len(vc)}")
+        logger.info(f"Processed successfully: {num_successful}/{len(vc)}")
 
 
 if __name__ == "__main__":
