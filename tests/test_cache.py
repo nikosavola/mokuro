@@ -62,7 +62,9 @@ class TestDownloadIfNeeded:
         with patch("mokuro.cache.requests.get", return_value=mock_response) as mock_get:
             instance._download_if_needed(file_path, "http://example.com/test.pt")
 
-        mock_get.assert_called_once_with("http://example.com/test.pt", stream=True, verify=True)
+        mock_get.assert_called_once_with(
+            "http://example.com/test.pt", stream=True, verify=True, timeout=cache_module.DOWNLOAD_TIMEOUT
+        )
         assert file_path.read_bytes() == b"chunk1chunk2"
 
     def test_raises_on_non_200_response(self, tmp_path):

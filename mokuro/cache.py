@@ -4,6 +4,10 @@ from pathlib import Path
 import requests
 from loguru import logger
 
+# (connect timeout, read timeout) in seconds, so a stalled connection fails
+# with a clear error instead of hanging the CLI indefinitely.
+DOWNLOAD_TIMEOUT = (10, 60)
+
 
 class cache:
     def __init__(self):
@@ -21,7 +25,10 @@ class cache:
     def _download_if_needed(self, path, url):
         if not path.is_file():
             logger.info(f"Downloading {url}")
-            r = requests.get(url, stream=True, verify=True)
+            try:
+                r = requests.get(url, stream=True, verify=True, timeout=DOWNLOAD_TIMEOUT)
+            except requests.RequestException as e:
+                raise RuntimeError(f"Failed downloading {url}") from e
             if r.status_code != 200:
                 raise RuntimeError(f"Failed downloading {url}")
             with path.open("wb") as f:
