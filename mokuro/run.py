@@ -81,9 +81,8 @@ def run(
 
     if parent_dir is not None:
         for p in Path(parent_dir).expanduser().absolute().iterdir():
-            if (
-                p not in paths
-                and (p.is_dir() and p.stem != "_ocr")
+            if p not in paths and (
+                (p.is_dir() and p.stem != "_ocr")
                 or (p.is_file() and p.suffix.lower() in {".zip", ".cbz"})
             ):
                 paths.append(p)
