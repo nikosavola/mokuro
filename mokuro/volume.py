@@ -159,3 +159,7 @@ def get_path_mokuro(path_in):
         return path_in.parent / (path_in.name + ".mokuro")
     if path_in.is_file() and path_in.suffix.lower() in {".zip", ".cbz"}:
         return path_in.with_suffix(".mokuro")
+    raise ValueError(
+        f"Unsupported volume path: {path_in}. "
+        "A volume must be a directory or a .zip/.cbz archive."
+    )
