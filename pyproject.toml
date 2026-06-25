@@ -13,24 +13,30 @@ classifiers = [
 
 dynamic = ["version"]
 dependencies = [
-    "fire",
-    "loguru",
-    "manga-ocr>=0.1.7",
-    "natsort",
-    "numpy",
-    "opencv-python>=4.1.2",
-    "Pillow>=7.1.2",
-    "pyclipper",
-    "requests",
-    "scipy",
+    "fire",                  # CLI entry point (mokuro.run)
+    "loguru",                # logging
+    "manga-ocr>=0.1.7",      # OCR model
+    "natsort",               # natural sort of page/volume paths
+    "numpy",                 # array ops in OCR + overlay generation
+    "opencv-python>=4.1.2",  # image decoding/rotation (mokuro.utils, manga_page_ocr)
+    "Pillow>=7.1.2",         # image handling for OCR crops
+    "pyclipper",             # used by the bundled comic_text_detector
+    "requests",              # model download (mokuro.cache)
+    "scipy",                 # gaussian window in manga_page_ocr.split_into_chunks
+    # Capped below 81: setuptools 81 removes the deprecated pkg_resources API
+    # that older transitive dependencies still import. Revisit once the
+    # dependency tree no longer relies on pkg_resources.
     "setuptools<81",
-    "shapely",
-    "torch>=1.7.0",
+    "shapely",               # geometry, used by the bundled comic_text_detector
+    "torch>=1.7.0",          # detector + OCR inference
+    # NOTE: torchsummary and torchvision are not referenced by the first-party
+    # mokuro package; they are kept for the bundled comic_text_detector. Verify
+    # against that submodule before removing (see dependency-audit issue).
     "torchsummary",
     "torchvision>=0.8.1",
-    "transformers>=4.25.0",
-    "tqdm>=4.41.0",
-    "yattag",
+    "transformers>=4.25.0",  # backs manga-ocr
+    "tqdm>=4.41.0",          # progress bars
+    "yattag",                # legacy HTML generation
 ]
 
 [project.optional-dependencies]
