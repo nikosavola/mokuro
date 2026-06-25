@@ -34,27 +34,24 @@ class Title:
         return self._uuid
 
     def set_uuid(self, update_existing=True):
-        existing_title_uuids = set()
+        # Load each .mokuro file once and reuse the parsed data for both the
+        # gather and update phases, instead of reading every file twice.
+        mokuro_files = {path_mokuro: load_json(path_mokuro) for path_mokuro in self.path.glob("*.mokuro")}
 
-        for path_mokuro in self.path.glob("*.mokuro"):
-            mokuro_data = load_json(path_mokuro)
-
-            title_uuid = mokuro_data.get("title_uuid")
-            if title_uuid is not None:
-                existing_title_uuids.add(title_uuid)
+        existing_title_uuids = {
+            data["title_uuid"] for data in mokuro_files.values() if data.get("title_uuid") is not None
+        }
 
         if len(existing_title_uuids) == 0:
             self._uuid = str(uuid.uuid4())
         elif len(existing_title_uuids) == 1:
             self._uuid = existing_title_uuids.pop()
         else:
-            logger.warning("Incosistent title uuids; generating a new one")
+            logger.warning("Inconsistent title uuids; generating a new one")
             self._uuid = str(uuid.uuid4())
 
         if update_existing:
-            for path_mokuro in self.path.glob("*.mokuro"):
-                mokuro_data = load_json(path_mokuro)
-
+            for path_mokuro, mokuro_data in mokuro_files.items():
                 if mokuro_data.get("title_uuid") != self._uuid:
                     mokuro_data["title_uuid"] = self._uuid
                     dump_json(mokuro_data, path_mokuro)
